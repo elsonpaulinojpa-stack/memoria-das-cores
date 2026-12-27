@@ -1,0 +1,257 @@
+:root {
+  --fundo: #0b2f4a;
+  --corpo: #061c2d;       /* o plástico do brinquedo */
+  --piscina: #3dd3e3;
+  --branco: #ffffff;
+  --texto: #cfe6ee;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--branco);
+  outline-offset: 3px;
+}
+
+/* ===== TOPO ===== */
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+}
+
+.topo a { padding: 0.5rem 0; color: var(--piscina); }
+
+/* Instalado como aplicativo, esconde o link do portfólio */
+@media (display-mode: standalone) {
+  .voltar { display: none; }
+  .topo { justify-content: flex-end; }
+}
+
+#som {
+  margin-left: auto;   /* fica sempre no canto direito */
+  padding: 0.5rem 0.9rem;
+  color: var(--texto);
+  background: transparent;
+  border: 1px solid #3f6580;
+  border-radius: 8px;
+}
+
+main {
+  padding: 0.5rem 1.25rem 2rem;
+  text-align: center;
+}
+
+h1 {
+  font-size: clamp(1.8rem, 6vw, 2.75rem);
+  line-height: 1.15;
+  color: var(--branco);
+}
+
+.mensagem {
+  min-height: 1.6em;      /* a tela não pula quando o texto muda */
+  margin: 0.5rem 0 1.25rem;
+  font-size: 1.15rem;
+}
+
+/* ===== BRINQUEDO ===== */
+.brinquedo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--largura) * 0.025);
+  /* Cresce com a tela: usa a altura livre abaixo do título, até 900px */
+  --largura: min(100%, max(300px, (100vh - 195px) * 1.4), 900px);
+  width: var(--largura);
+  aspect-ratio: 7 / 5;
+  container-type: inline-size;   /* permite usar cqw: 1cqw = 1% da largura do jogo */
+  margin-inline: auto;
+  padding: calc(var(--largura) * 0.025);   /* a borda acompanha o tamanho do jogo */
+  background: var(--corpo);
+  border-radius: 32px;
+}
+
+.cor {
+  display: grid;
+  place-items: center;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  font-weight: 700;
+  color: rgb(0 0 0 / 0.55);
+  background: var(--apagada);
+  border: 0;
+  border-radius: 20px;
+  touch-action: manipulation;   /* evita zoom ao tocar rápido */
+  transition: background 0.12s, box-shadow 0.12s;
+}
+
+.verde    { --apagada: #0fa84a; --acesa: #a6ffc8; }
+.vermelho { --apagada: #e01f2d; --acesa: #ffb0b4; }
+.amarelo  { --apagada: #eba900; --acesa: #fff6a8; }
+.azul     { --apagada: #1a6cf0; --acesa: #b3d9ff; }
+
+.cor.acesa {
+  background: var(--acesa);
+  box-shadow: 0 0 48px var(--acesa), inset 0 0 0 5px var(--branco);
+}
+
+.centro {
+  position: absolute;
+  inset: 30% 31%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--corpo);
+  border-radius: 28px;
+}
+
+.rotulo { font-size: max(0.8rem, 3.2cqw); line-height: 1; }
+
+#pontos {
+  font-size: 11cqw;
+  line-height: 1.1;
+  color: var(--branco);
+}
+
+#jogar {
+  padding: 0.4em 0.7em;
+  font-size: max(0.85rem, 3.8cqw);
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--corpo);
+  background: var(--piscina);
+  border: 0;
+  border-radius: 8px;
+}
+
+#jogar.escondido { visibility: hidden; }
+
+/* No celular em pé, fica quadrado para as cores não ficarem baixinhas */
+@media (max-width: 600px) {
+  .brinquedo {
+    --largura: min(100%, max(280px, 100vh - 195px));
+    aspect-ratio: 1;
+    border-radius: 24px;
+  }
+  .cor { border-radius: 14px; }
+  .centro { inset: 31% 29%; border-radius: 20px; }
+}
+
+.recorde { margin-top: 1.25rem; font-size: 1.15rem; }
+.recorde strong { color: var(--branco); }
+.dica { max-width: 44ch; margin: 0.5rem auto 0; }
+
+/* ===== GRAVADOR DE VOZ ===== */
+.voz {
+  width: min(100%, 320px);
+  margin: 2rem auto 0;
+  padding: 1rem;
+  background: var(--corpo);
+  border-radius: 16px;
+}
+
+.voz h2 { font-size: 1.15rem; color: var(--branco); }
+
+.voz-botoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+/* Botões grandes, fáceis para a mão de uma criança */
+.voz-botoes button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 82px;
+  font-weight: 700;
+  color: var(--corpo);
+  background: var(--piscina);
+  border: 0;
+  border-radius: 12px;
+  touch-action: manipulation;
+}
+
+.voz-botoes button:disabled { opacity: 0.35; cursor: default; }
+.voz-botoes #gravar { color: var(--branco); background: #b8323a; }
+
+.icone-gravar {
+  width: 26px;
+  height: 26px;
+  background: var(--branco);
+  border-radius: 50%;
+}
+
+/* Gravando, a bolinha vira o quadrado de "parar" e pulsa */
+.gravando .icone-gravar { border-radius: 6px; animation: pulsar 1s ease-in-out infinite; }
+
+.icone-ouvir {
+  width: 23px;
+  height: 26px;
+  background: var(--corpo);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.ouvindo .icone-ouvir { clip-path: none; border-radius: 6px; }
+
+@keyframes pulsar { 50% { transform: scale(0.78); } }
+
+.aviso-voz { min-height: 1.5em; font-size: 0.95rem; }
+
+/* ===== VITÓRIA ===== */
+.brinquedo.festa { animation: pular 0.5s ease-in-out 3; }
+
+@keyframes pular {
+  50% { transform: scale(1.05) rotate(4deg); }
+}
+
+.confete {
+  position: fixed;
+  top: -20px;
+  width: 10px;
+  height: 16px;
+  pointer-events: none;
+  animation: cair 2.6s ease-in forwards;
+}
+
+/* Cada foguete e cada faísca dos fogos */
+.faisca {
+  position: fixed;
+  z-index: 5;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;   /* os fogos não atrapalham os cliques */
+}
+
+@keyframes cair {
+  to { transform: translateY(105vh) rotate(720deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brinquedo.festa, .gravando .icone-gravar { animation: none; }
+  .confete { display: none; }
+}

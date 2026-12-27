@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memória das Cores</title>
+  <meta name="description" content="Jogo de memória com cores e sons: observe a sequência e repita.">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Para instalar o jogo como aplicativo -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icones/icone-192.png">
+  <link rel="apple-touch-icon" href="icones/icone-192.png">
+  <meta name="theme-color" content="#0b2f4a">
+</head>
+<body>
+
+  <header class="topo">
+    <!-- Escondido até o portfólio ser publicado: <a class="voltar" href="../index.html">Voltar ao portfólio</a> -->
+    <button id="som" type="button" aria-pressed="true">Som ligado</button>
+  </header>
+
+  <main>
+    <h1>Memória das Cores</h1>
+    <!-- aria-live faz o leitor de tela falar cada mensagem nova -->
+    <p id="mensagem" class="mensagem" aria-live="polite">Observe a sequência e repita.</p>
+
+    <div class="brinquedo">
+      <button class="cor verde" type="button" aria-label="Verde, tecla 1">1</button>
+      <button class="cor vermelho" type="button" aria-label="Vermelho, tecla 2">2</button>
+      <button class="cor amarelo" type="button" aria-label="Amarelo, tecla 3">3</button>
+      <button class="cor azul" type="button" aria-label="Azul, tecla 4">4</button>
+
+      <div class="centro">
+        <span class="rotulo">Pontos</span>
+        <strong id="pontos">0</strong>
+        <button id="jogar" type="button">Jogar</button>
+      </div>
+    </div>
+
+    <p class="recorde">Recorde: <strong id="recorde">0</strong></p>
+    <p class="dica">Faça 10 pontos para vencer. No computador, você também pode usar as teclas 1, 2, 3 e 4.</p>
+
+    <!-- ===== GRAVADOR DE VOZ ===== -->
+    <section class="voz" aria-labelledby="titulo-voz">
+      <h2 id="titulo-voz">Grave sua voz</h2>
+      <div class="voz-botoes">
+        <button id="gravar" type="button">
+          <span class="icone-gravar" aria-hidden="true"></span>
+          <span id="texto-gravar">Gravar</span>
+        </button>
+        <button id="ouvir" type="button" disabled>
+          <span class="icone-ouvir" aria-hidden="true"></span>
+          <span id="texto-ouvir">Ouvir</span>
+        </button>
+      </div>
+      <p id="aviso-voz" class="aviso-voz" aria-live="polite">Fale por até 10 segundos e depois ouça.</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script src="gravador.js"></script>
+</body>
+</html>
