@@ -64,10 +64,20 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
           IMAGEM="system-images;android-36;google_apis;x86_64"
-          (yes || true) | "$SDK/sdkmanager" --install emulator platform-tools "$IMAGEM" > /dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          (yes || true) 2> /dev/null | "$SDK/sdkmanager" --install emulator platform-tools "$IMAGEM" > /dev/null
           echo no | "$SDK/avdmanager" create avd -n celular -k "$IMAGEM" -d pixel_6
-          nohup "$ANDROID_HOME/emulator/emulator" -avd celular -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulador.txt 2>&1 &
-          timeout 400 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          echo "disk.dataPartition.size=4G" >> "$ANDROID_AVD_HOME/celular.avd/config.ini"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd celular -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > teste-emulador.txt 2>&1 &
+          SIMULADO=$!
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          for i in $(seq 120); do
+            [ "$("$ADB" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && echo "Ligou" && exit 0
+            kill -0 $SIMULADO 2> /dev/null || break
+            sleep 3
+          done
+          echo "O celular simulado não ligou:"; df -h /; tail -40 teste-emulador.txt; exit 1
       - name: Jogar uma partida
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
