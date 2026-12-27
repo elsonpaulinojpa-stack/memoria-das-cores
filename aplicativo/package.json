@@ -1,0 +1,15 @@
+{
+  "name": "memoria-das-cores-aplicativo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Monta o aplicativo Android do jogo Memória das Cores",
+  "scripts": {
+    "preparar": "node preparar.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/cli": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  }
+}

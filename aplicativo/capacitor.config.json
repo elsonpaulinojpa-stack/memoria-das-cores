@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.elsonpaulinojpa_stack.memoriadascores",
+  "appName": "Memória das Cores",
+  "webDir": "www",
+  "backgroundColor": "#0b2f4a",
+  "plugins": {
+    "SystemBars": { "style": "DARK" }
+  }
+}
