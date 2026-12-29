@@ -1,5 +1,15 @@
 // ===== CONFIGURAÇÃO: mude aqui para deixar o jogo mais fácil ou difícil =====
-const PONTOS_PARA_VENCER = 10;
+// Os tempos são em milésimos de segundo: quanto menor, mais rápido.
+//   vencer:  pontos para ganhar os fogos
+//   inicio:  tempo de cada cor aceso no começo da partida
+//   acelera: quanto esse tempo diminui a cada rodada
+//   minimo:  o mais rápido que pode chegar
+//   pausa:   intervalo entre uma cor e outra
+const NIVEIS = {
+  facil:   { nome: "Fácil",   vencer: 5,  inicio: 800, acelera: 20, minimo: 520, pausa: 220 },
+  medio:   { nome: "Médio",   vencer: 10, inicio: 560, acelera: 28, minimo: 220, pausa: 130 },
+  dificil: { nome: "Difícil", vencer: 15, inicio: 380, acelera: 18, minimo: 160, pausa: 90 },
+};
 const NOMES = ["verde", "vermelho", "amarelo", "azul"];
 const NOTAS = [784, 659, 523, 392]; // o som de cada cor, em hertz
 
@@ -11,11 +21,15 @@ const botaoSom = document.querySelector("#som");
 const textoMensagem = document.querySelector("#mensagem");
 const textoPontos = document.querySelector("#pontos");
 const textoRecorde = document.querySelector("#recorde");
+const botoesNivel = document.querySelectorAll(".nivel");
+const textoNivel = document.querySelector("#nome-nivel");
+const textoMeta = document.querySelector("#meta");
 
 // ===== ESTADO DO JOGO =====
 let sequencia = [];        // as cores sorteadas, de 0 a 3
 let posicao = 0;           // qual cor da sequência o jogador deve apertar agora
 let pontos = 0;
+let nivel = lerNivel();    // "facil", "medio" ou "dificil"
 let recorde = lerRecorde();
 let recordeInicial = recorde;
 let vezDoJogador = false;
@@ -24,14 +38,61 @@ let somLigado = true;
 let audio;
 let saida;
 
-textoRecorde.textContent = recorde;
+mostrarNivel();
 
 const esperar = (ms) => new Promise((pronto) => setTimeout(pronto, ms));
 
-// ===== RECORDE (fica salvo no navegador) =====
+// ===== NÍVEL =====
+function lerNivel() {
+  try {
+    const salvo = localStorage.getItem("memoria-das-cores-nivel");
+    return Object.hasOwn(NIVEIS, salvo) ? salvo : "medio";
+  } catch {
+    return "medio";
+  }
+}
+
+function escolherNivel(novo) {
+  if (novo === nivel) return;
+  nivel = novo;
+  try {
+    localStorage.setItem("memoria-das-cores-nivel", nivel);
+  } catch {
+    // Sem permissão para salvar: o nível vale só até fechar o jogo
+  }
+
+  // Trocar de nível sempre começa uma partida nova
+  pausadoNaVitoria = false;
+  pontos = 0;
+  recorde = lerRecorde();
+  textoPontos.textContent = 0;
+  textoMensagem.textContent = "Observe a sequência e repita.";
+  mostrarBotao("Jogar");
+  mostrarNivel();
+}
+
+function mostrarNivel() {
+  botoesNivel.forEach((botao) => {
+    botao.setAttribute("aria-pressed", botao.dataset.nivel === nivel);
+  });
+  textoNivel.textContent = NIVEIS[nivel].nome;
+  textoMeta.textContent = NIVEIS[nivel].vencer;
+  textoRecorde.textContent = recorde;
+}
+
+function travarNiveis(travado) {
+  botoesNivel.forEach((botao) => { botao.disabled = travado; });
+}
+
+// ===== RECORDE (fica salvo no navegador, um para cada nível) =====
+// O Médio usa o nome antigo, para não perder o recorde de quem já jogava
+function nomeDoRecorde() {
+  return "memoria-das-cores-recorde" + (nivel === "medio" ? "" : `-${nivel}`);
+}
+
 function lerRecorde() {
   try {
-    return Number(localStorage.getItem("memoria-das-cores-recorde")) || 0;
+    return Number(localStorage.getItem(nomeDoRecorde())) || 0;
   } catch {
     return 0;
   }
@@ -39,7 +100,7 @@ function lerRecorde() {
 
 function salvarRecorde() {
   try {
-    localStorage.setItem("memoria-das-cores-recorde", recorde);
+    localStorage.setItem(nomeDoRecorde(), recorde);
   } catch {
     // Sem permissão para salvar: o jogo continua, só não guarda o recorde
   }
@@ -141,6 +202,7 @@ function comecar() {
     textoPontos.textContent = 0;
   }
   botaoJogar.classList.add("escondido");
+  travarNiveis(true);
   novaRodada();
 }
 
@@ -152,10 +214,11 @@ async function novaRodada() {
   await esperar(700);
 
   // Quanto maior a sequência, mais rápido ela toca
-  const duracao = Math.max(220, 560 - sequencia.length * 28);
+  const { inicio, acelera, minimo, pausa } = NIVEIS[nivel];
+  const duracao = Math.max(minimo, inicio - sequencia.length * acelera);
   for (const cor of sequencia) {
     await acender(cor, duracao);
-    await esperar(130);
+    await esperar(pausa);
   }
 
   textoMensagem.textContent = "Sua vez!";
@@ -186,7 +249,7 @@ async function acertarRodada() {
     salvarRecorde();
   }
 
-  if (pontos === PONTOS_PARA_VENCER) {
+  if (pontos === NIVEIS[nivel].vencer) {
     pausadoNaVitoria = true;
     textoMensagem.textContent = "Você venceu! Quer ir mais longe?";
     mostrarBotao("Continuar");
@@ -218,6 +281,7 @@ function perder() {
 function mostrarBotao(texto) {
   botaoJogar.textContent = texto;
   botaoJogar.classList.remove("escondido");
+  travarNiveis(false);
 }
 
 // ===== COMEMORAÇÃO =====
@@ -303,6 +367,10 @@ function comemorar() {
 
 // ===== BOTÕES E TECLADO =====
 botaoJogar.addEventListener("click", comecar);
+
+botoesNivel.forEach((botao) => {
+  botao.addEventListener("click", () => escolherNivel(botao.dataset.nivel));
+});
 
 cores.forEach((botao, cor) => {
   botao.addEventListener("click", () => apertar(cor));

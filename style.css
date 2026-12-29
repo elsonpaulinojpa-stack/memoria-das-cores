@@ -70,9 +70,40 @@ h1 {
 
 .mensagem {
   min-height: 1.6em;      /* a tela não pula quando o texto muda */
-  margin: 0.5rem 0 1.25rem;
+  margin: 0.5rem 0 0.75rem;
   font-size: 1.15rem;
 }
+
+/* ===== NÍVEIS ===== */
+.niveis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  width: min(100%, 320px);
+  margin: 0 auto 1rem;
+  padding: 4px;
+  background: var(--corpo);
+  border-radius: 12px;
+}
+
+.nivel {
+  min-height: 40px;
+  color: var(--texto);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  touch-action: manipulation;
+}
+
+.nivel[aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--corpo);
+  background: var(--piscina);
+}
+
+/* Durante a partida não dá para trocar de nível */
+.nivel:disabled { cursor: default; }
+.nivel:disabled[aria-pressed="false"] { opacity: 0.4; }
 
 /* ===== BRINQUEDO ===== */
 .brinquedo {
@@ -81,7 +112,7 @@ h1 {
   grid-template-columns: 1fr 1fr;
   gap: calc(var(--largura) * 0.025);
   /* Cresce com a tela: usa a altura livre abaixo do título, até 900px */
-  --largura: min(100%, max(300px, (100vh - 195px) * 1.4), 900px);
+  --largura: min(100%, max(300px, (100vh - 255px) * 1.4), 900px);
   width: var(--largura);
   aspect-ratio: 7 / 5;
   container-type: inline-size;   /* permite usar cqw: 1cqw = 1% da largura do jogo */
@@ -149,7 +180,7 @@ h1 {
 /* No celular em pé, fica quadrado para as cores não ficarem baixinhas */
 @media (max-width: 600px) {
   .brinquedo {
-    --largura: min(100%, max(280px, 100vh - 195px));
+    --largura: min(100%, max(280px, 100vh - 255px));
     aspect-ratio: 1;
     border-radius: 24px;
   }

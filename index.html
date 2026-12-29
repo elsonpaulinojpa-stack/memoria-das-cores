@@ -25,6 +25,12 @@
     <!-- aria-live faz o leitor de tela falar cada mensagem nova -->
     <p id="mensagem" class="mensagem" aria-live="polite">Observe a sequência e repita.</p>
 
+    <div class="niveis" role="group" aria-label="Nível do jogo">
+      <button class="nivel" type="button" data-nivel="facil" aria-pressed="false">Fácil</button>
+      <button class="nivel" type="button" data-nivel="medio" aria-pressed="true">Médio</button>
+      <button class="nivel" type="button" data-nivel="dificil" aria-pressed="false">Difícil</button>
+    </div>
+
     <div class="brinquedo">
       <button class="cor verde" type="button" aria-label="Verde, tecla 1">1</button>
       <button class="cor vermelho" type="button" aria-label="Vermelho, tecla 2">2</button>
@@ -38,8 +44,8 @@
       </div>
     </div>
 
-    <p class="recorde">Recorde: <strong id="recorde">0</strong></p>
-    <p class="dica">Faça 10 pontos para vencer. No computador, você também pode usar as teclas 1, 2, 3 e 4.</p>
+    <p class="recorde">Recorde no <span id="nome-nivel">Médio</span>: <strong id="recorde">0</strong></p>
+    <p class="dica">Faça <span id="meta">10</span> pontos para vencer. No computador, você também pode usar as teclas 1, 2, 3 e 4.</p>
 
     <!-- ===== GRAVADOR DE VOZ ===== -->
     <section class="voz" aria-labelledby="titulo-voz">

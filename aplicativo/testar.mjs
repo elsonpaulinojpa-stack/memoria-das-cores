@@ -54,6 +54,9 @@ try {
   conferir((await js("return document.querySelectorAll('.cor').length")) === 4, "as quatro cores aparecem");
   conferir(await js("return document.documentElement.scrollWidth <= innerWidth"), "cabe na largura da tela");
 
+  await js("document.querySelector('[data-nivel=facil]').click()");
+  conferir((await js("return nivel + textoMeta.textContent")) === "facil5", "dá para trocar de nível");
+
   await js("botaoJogar.click()");
   for (let rodada = 0; rodada < 2; rodada++) {
     await js("while (!vezDoJogador) await esperar(50); for (const c of [...sequencia]) { cores[c].click(); await esperar(150); }");
